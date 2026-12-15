@@ -1,0 +1,1017 @@
+
+
+<style>
+  #salesDashboardView {
+    display: none;
+    padding: 24px;
+    color: #202938;
+    font-family: Arial, sans-serif;
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+    flex-direction: column;
+  }
+
+  .sales-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    flex-shrink: 0;
+  }
+
+  .sales-header h2 {
+    margin: 0;
+    font-size: 24px;
+  }
+
+  .sales-subtitle {
+    color: #718096;
+    margin-top: 6px;
+    font-size: 13px;
+  }
+
+  .sales-logout {
+    border: 0;
+    border-radius: 8px;
+    background: #26364a;
+    color: white;
+    padding: 10px 16px;
+    cursor: pointer;
+  }
+
+  .sales-account {
+    background: white;
+    border: 1px solid #e5eaf0;
+    border-radius: 12px;
+    padding: 13px 18px;
+    margin-bottom: 14px;
+    flex-shrink: 0;
+  }
+
+  .sales-account strong {
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  .sales-counts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-shrink: 0;
+  }
+
+  .sales-count-card {
+    background: white;
+    border: 1px solid #e5eaf0;
+    border-radius: 12px;
+    padding: 14px 17px;
+  }
+
+  .sales-count-card span {
+    color: #718096;
+    font-size: 12px;
+  }
+
+  .sales-count-card strong {
+    display: block;
+    font-size: 25px;
+    margin-top: 6px;
+  }
+
+  .sales-toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+  }
+
+  .sales-toolbar input,
+  .sales-toolbar select {
+    min-height: 40px;
+    border: 1px solid #d7dee8;
+    border-radius: 8px;
+    padding: 8px 11px;
+    background: white;
+  }
+
+  .sales-toolbar input {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  /* INDEPENDENT SCROLLING INVOICE TABLE */
+
+  .sales-table-wrap {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    background: white;
+    border: 1px solid #e5eaf0;
+    border-radius: 12px;
+    position: relative;
+  }
+
+  .sales-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 1050px;
+  }
+
+  .sales-table th,
+  .sales-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #edf0f4;
+    text-align: left;
+    font-size: 13px;
+    vertical-align: top;
+  }
+
+  .sales-table th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #f7f9fc;
+    color: #64748b;
+    font-size: 11px;
+    letter-spacing: .4px;
+  }
+
+  .sales-table tbody tr:hover {
+    background: #fafcff;
+  }
+
+  .sales-status {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 5px 9px;
+    background: #eef2f7;
+    font-size: 11px;
+    font-weight: bold;
+  }
+
+  .sales-remark {
+    max-width: 230px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .sales-action {
+    border: 0;
+    border-radius: 7px;
+    padding: 8px 11px;
+    cursor: pointer;
+    margin: 2px;
+    font-size: 12px;
+  }
+
+  .sales-add-button {
+    color: white;
+    background: #2563eb;
+  }
+
+  .sales-history-button {
+    color: #26364a;
+    background: #e8edf4;
+  }
+
+  .sales-action:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+  }
+
+  .sales-empty {
+    padding: 35px;
+    text-align: center;
+    color: #718096;
+  }
+
+  .sales-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15, 23, 42, .55);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .sales-modal-card {
+    width: 100%;
+    max-width: 560px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: white;
+    border-radius: 14px;
+    padding: 22px;
+  }
+
+  .sales-modal-card h3 {
+    margin-top: 0;
+  }
+
+  .sales-modal-card textarea {
+    width: 100%;
+    min-height: 130px;
+    resize: vertical;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    box-sizing: border-box;
+  }
+
+  .sales-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 16px;
+  }
+
+  .sales-modal-actions button {
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 15px;
+    cursor: pointer;
+  }
+
+  .sales-cancel {
+    background: #e8edf4;
+  }
+
+  .sales-submit {
+    background: #2563eb;
+    color: white;
+  }
+
+  .sales-history-item {
+    border-bottom: 1px solid #edf0f4;
+    padding: 13px 0;
+  }
+
+  .sales-history-item:last-child {
+    border-bottom: 0;
+  }
+
+  .sales-history-date {
+    color: #718096;
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+
+  .sales-history-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .sales-loading {
+    color: #64748b;
+    padding: 20px;
+  }
+
+  @media(max-width: 600px) {
+    #salesDashboardView {
+      padding: 14px;
+    }
+
+    .sales-counts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sales-header h2 {
+      font-size: 20px;
+    }
+  }
+
+  @media(max-height: 650px) {
+    .sales-count-card {
+      padding: 9px 12px;
+    }
+
+    .sales-count-card strong {
+      font-size: 21px;
+    }
+
+    .sales-account {
+      padding: 9px 14px;
+    }
+  }
+</style>
+
+
+<div id="salesDashboardView">
+
+  <div class="sales-header">
+    <div>
+      <h2 id="salesDashboardTitle">Remarks Dashboard</h2>
+
+      <div class="sales-subtitle" id="salesDashboardSubtitle">
+        View delivery invoices and submit remarks.
+      </div>
+    </div>
+
+    <button class="sales-logout" onclick="salesSignOut()">
+      Logout
+    </button>
+  </div>
+
+
+  <div class="sales-account">
+    <strong id="salesUserFullName">-</strong>
+    <span id="salesUserRole">-</span>
+  </div>
+
+
+  <div class="sales-counts">
+
+    <div class="sales-count-card">
+      <span>Total Invoices</span>
+      <strong id="salesTotalCount">0</strong>
+    </div>
+
+    <div class="sales-count-card">
+      <span>Pending / New</span>
+      <strong id="salesPendingCount">0</strong>
+    </div>
+
+    <div class="sales-count-card">
+      <span>Ongoing</span>
+      <strong id="salesOngoingCount">0</strong>
+    </div>
+
+    <div class="sales-count-card">
+      <span>Finished</span>
+      <strong id="salesFinishedCount">0</strong>
+    </div>
+
+    <div class="sales-count-card">
+      <span>With Concerns</span>
+      <strong id="salesConcernCount">0</strong>
+    </div>
+
+  </div>
+
+
+  <div class="sales-toolbar">
+
+    <input
+      type="search"
+      id="salesSearch"
+      placeholder="Search invoice, customer, or sales order..."
+      oninput="salesRenderTable()"
+    >
+
+    <select id="salesStatusFilter" onchange="salesRenderTable()">
+      <option value="ALL">All Statuses</option>
+      <option value="PENDING">Pending</option>
+      <option value="ONGOING">Ongoing</option>
+      <option value="FINISHED">Finished</option>
+      <option value="CONCERNS">With Concerns</option>
+    </select>
+
+  </div>
+
+
+  <div class="sales-table-wrap">
+
+    <table class="sales-table">
+
+      <thead>
+        <tr>
+          <th>INVOICE</th>
+          <th>SALES ORDER</th>
+          <th>CUSTOMER</th>
+          <th>DELIVERY DATE</th>
+          <th>AREA</th>
+          <th>STATUS</th>
+          <th>LATEST REMARK</th>
+          <th>LAST UPDATED</th>
+          <th>ACTION</th>
+        </tr>
+      </thead>
+
+      <tbody id="salesTableBody">
+        <tr>
+          <td colspan="9" class="sales-empty">
+            Loading invoices...
+          </td>
+        </tr>
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>
+
+
+<!-- ADD REMARK MODAL -->
+
+<div class="sales-modal" id="salesRemarkModal">
+
+  <div class="sales-modal-card">
+
+    <h3>Add New Remark</h3>
+
+    <p id="salesRemarkInvoice"></p>
+
+    <div style="margin-bottom:15px;">
+
+      <strong>Current Latest Remark</strong>
+
+      <div
+        id="salesCurrentRemark"
+        style="margin-top:7px;color:#64748b;white-space:pre-wrap;"
+      >
+        No remarks yet.
+      </div>
+
+    </div>
+
+    <label
+      for="salesNewRemark"
+      style="display:block;margin-bottom:7px;font-weight:bold;"
+    >
+      New Remark
+    </label>
+
+    <textarea
+      id="salesNewRemark"
+      maxlength="2000"
+      placeholder="Enter your new remark..."
+    ></textarea>
+
+    <div class="sales-modal-actions">
+
+      <button
+        class="sales-cancel"
+        onclick="salesCloseRemarkModal()"
+      >
+        Cancel
+      </button>
+
+      <button
+        class="sales-submit"
+        id="salesSubmitButton"
+        onclick="salesSubmitRemark()"
+      >
+        Submit New Remark
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- REMARK HISTORY MODAL -->
+
+<div class="sales-modal" id="salesHistoryModal">
+
+  <div class="sales-modal-card">
+
+    <h3>Remark History</h3>
+
+    <p id="salesHistoryInvoice"></p>
+
+    <div
+      id="salesHistoryContent"
+      class="sales-loading"
+    >
+      Loading remark history...
+    </div>
+
+    <div class="sales-modal-actions">
+
+      <button
+        class="sales-cancel"
+        onclick="salesCloseHistoryModal()"
+      >
+        Close
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<script>
+  let salesSessionToken = null;
+  let salesCurrentUser = null;
+  let salesRecords = [];
+  let salesSelectedRecord = null;
+  let salesCurrentRole = null;
+
+
+  /****************************************************
+   * OPEN SHARED REMARKS DASHBOARD
+   ****************************************************/
+
+  function showSalesDashboard(token, user) {
+    salesSessionToken = token;
+    salesCurrentUser = user;
+
+    salesRecords = [];
+    salesSelectedRecord = null;
+
+    const role = String(user.role || "")
+      .trim()
+      .toUpperCase()
+      .replace(/\s+/g, " ");
+
+    const roleNames = {
+      "SALES": "Sales Representative",
+      "SALES REP": "Sales Representative",
+      "SALES REPRESENTATIVE": "Sales Representative",
+      "CONTROLLER": "Controller",
+      "ACCOUNTING": "Accounting",
+      "OPERATIONS": "Operations",
+      "LOGISTICS": "Logistics"
+    };
+
+    salesCurrentRole = roleNames[role] || user.role || "User";
+
+    document.getElementById("loginView").style.display = "none";
+    document.getElementById("dashboardView").style.display = "none";
+
+    const dashboard = document.getElementById("salesDashboardView");
+    dashboard.style.display = "flex";
+
+    document.getElementById("salesDashboardTitle").textContent =
+      salesCurrentRole + " Dashboard";
+
+    document.getElementById("salesDashboardSubtitle").textContent =
+      salesCurrentRole === "Sales Representative"
+        ? "Monitor your assigned delivery invoices and submit sales remarks."
+        : "View all delivery invoices and submit " +
+          salesCurrentRole.toLowerCase() + " remarks.";
+
+    document.getElementById("salesUserFullName").textContent =
+      user.fullName || "";
+
+    document.getElementById("salesUserRole").textContent =
+      salesCurrentRole;
+
+    // Reset the table scroll when opening the dashboard.
+    const tableWrap = document.querySelector(".sales-table-wrap");
+    if (tableWrap) tableWrap.scrollTop = 0;
+
+    salesLoadData();
+  }
+
+
+  /****************************************************
+   * LOAD INVOICES
+   ****************************************************/
+
+  function salesLoadData() {
+    const body = document.getElementById("salesTableBody");
+
+    body.innerHTML =
+      '<tr><td colspan="9" class="sales-empty">Loading invoices...</td></tr>';
+
+    google.script.run
+
+      .withSuccessHandler(function(result) {
+        salesRecords = result.records || [];
+
+        salesUpdateCounts();
+        salesRenderTable();
+      })
+
+      .withFailureHandler(function(error) {
+        body.innerHTML =
+          '<tr><td colspan="9" class="sales-empty"></td></tr>';
+
+        body.querySelector("td").textContent =
+          error.message || "Unable to load invoices.";
+      })
+
+      .getSalesDashboardData(salesSessionToken);
+  }
+
+
+  /****************************************************
+   * STATUS CATEGORIES
+   ****************************************************/
+
+  function salesGetCategory(status) {
+    status = String(status || "").trim().toUpperCase();
+
+    if (status === "DELIVERED SUCCESSFULLY") {
+      return "FINISHED";
+    }
+
+    const ongoing = [
+      "SCHEDULED",
+      "READY FOR DELIVERY",
+      "DEPARTED",
+      "IN TRANSIT",
+      "ARRIVED"
+    ];
+
+    const concerns = [
+      "DELIVERED - WITH CANCELLED ITEM(S)",
+      "DELIVERED - WITH INVOICE CONCERN",
+      "DELIVERED - WITH ITEM(S) TO FOLLOW",
+      "DELIVERED - WITH COA TO FOLLOW",
+      "DELIVERY ATTEMPT UNSUCCESSFUL (1)",
+      "DELIVERY ATTEMPT UNSUCCESSFUL (2)",
+      "BACKLOAD",
+      "CANCELLED"
+    ];
+
+    if (ongoing.includes(status)) return "ONGOING";
+    if (concerns.includes(status)) return "CONCERNS";
+
+    return "PENDING";
+  }
+
+
+  /****************************************************
+   * UPDATE COUNTS
+   ****************************************************/
+
+  function salesUpdateCounts() {
+    const counts = {
+      ALL: salesRecords.length,
+      PENDING: 0,
+      ONGOING: 0,
+      FINISHED: 0,
+      CONCERNS: 0
+    };
+
+    salesRecords.forEach(function(record) {
+      const category = salesGetCategory(record.status);
+      counts[category]++;
+    });
+
+    document.getElementById("salesTotalCount").textContent =
+      counts.ALL;
+
+    document.getElementById("salesPendingCount").textContent =
+      counts.PENDING;
+
+    document.getElementById("salesOngoingCount").textContent =
+      counts.ONGOING;
+
+    document.getElementById("salesFinishedCount").textContent =
+      counts.FINISHED;
+
+    document.getElementById("salesConcernCount").textContent =
+      counts.CONCERNS;
+  }
+
+
+  /****************************************************
+   * RENDER INVOICE TABLE
+   ****************************************************/
+
+  function salesRenderTable() {
+    const body = document.getElementById("salesTableBody");
+
+    const search = String(
+      document.getElementById("salesSearch").value || ""
+    ).trim().toLowerCase();
+
+    const filter =
+      document.getElementById("salesStatusFilter").value;
+
+    const filtered = salesRecords.filter(function(record) {
+      const category = salesGetCategory(record.status);
+
+      const matchesFilter =
+        filter === "ALL" || filter === category;
+
+      const searchable = [
+        record.invoiceNumber,
+        record.salesOrderNumber,
+        record.customerName,
+        record.area,
+        record.status
+      ].join(" ").toLowerCase();
+
+      return matchesFilter && searchable.includes(search);
+    });
+
+    body.replaceChildren();
+
+    if (!filtered.length) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+
+      cell.colSpan = 9;
+      cell.className = "sales-empty";
+      cell.textContent = "No invoices found.";
+
+      row.appendChild(cell);
+      body.appendChild(row);
+      return;
+    }
+
+    filtered.forEach(function(record) {
+      const row = document.createElement("tr");
+
+      function addCell(value, className) {
+        const cell = document.createElement("td");
+
+        if (className) {
+          cell.className = className;
+        }
+
+        cell.textContent = value || "-";
+        row.appendChild(cell);
+
+        return cell;
+      }
+
+      addCell(record.invoiceNumber);
+      addCell(record.salesOrderNumber);
+      addCell(record.customerName);
+      addCell(record.deliveryDate);
+      addCell(record.area);
+
+      const statusCell = addCell(record.status);
+      const statusLabel = statusCell.textContent;
+
+      statusCell.replaceChildren();
+
+      const status = document.createElement("span");
+      status.className = "sales-status";
+      status.textContent = statusLabel;
+
+      statusCell.appendChild(status);
+
+      addCell(
+        record.latestRemark || "No remarks yet.",
+        "sales-remark"
+      );
+
+      addCell(
+        salesFormatDate(record.latestRemarkTime)
+      );
+
+      const actionCell = document.createElement("td");
+
+      const addButton = document.createElement("button");
+      addButton.className =
+        "sales-action sales-add-button";
+
+      addButton.textContent = "Add Remark";
+
+      addButton.onclick = function() {
+        salesOpenRemark(record.id);
+      };
+
+      const historyButton = document.createElement("button");
+      historyButton.className =
+        "sales-action sales-history-button";
+
+      historyButton.textContent = "History";
+
+      historyButton.onclick = function() {
+        salesOpenHistory(record.id);
+      };
+
+      actionCell.appendChild(addButton);
+      actionCell.appendChild(historyButton);
+
+      row.appendChild(actionCell);
+      body.appendChild(row);
+    });
+  }
+
+
+  /****************************************************
+   * FIND SELECTED RECORD
+   ****************************************************/
+
+  function salesFindRecord(recordId) {
+    return salesRecords.find(function(record) {
+      return Number(record.id) === Number(recordId);
+    });
+  }
+
+
+  /****************************************************
+   * ADD REMARK MODAL
+   ****************************************************/
+
+  function salesOpenRemark(recordId) {
+    const record = salesFindRecord(recordId);
+
+    if (!record) return;
+
+    salesSelectedRecord = record;
+
+    document.getElementById("salesRemarkInvoice").textContent =
+      "Invoice: " + record.invoiceNumber +
+      " | Customer: " + record.customerName;
+
+    document.getElementById("salesCurrentRemark").textContent =
+      record.latestRemark || "No remarks yet.";
+
+    document.getElementById("salesNewRemark").value = "";
+
+    document.getElementById("salesRemarkModal").style.display =
+      "flex";
+  }
+
+
+  function salesCloseRemarkModal() {
+    document.getElementById("salesRemarkModal").style.display =
+      "none";
+
+    salesSelectedRecord = null;
+  }
+
+
+  /****************************************************
+   * SUBMIT NEW REMARK
+   ****************************************************/
+
+  function salesSubmitRemark() {
+    if (!salesSelectedRecord) return;
+
+    const recordId = salesSelectedRecord.id;
+
+    const remark = String(
+      document.getElementById("salesNewRemark").value || ""
+    ).trim();
+
+    if (!remark) {
+      alert("Please enter a new remark.");
+      return;
+    }
+
+    const button = document.getElementById("salesSubmitButton");
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    google.script.run
+
+      .withSuccessHandler(function(result) {
+        button.disabled = false;
+        button.textContent = "Submit New Remark";
+
+        alert(result.message || "Remark saved.");
+
+        salesCloseRemarkModal();
+
+        salesLoadData();
+      })
+
+      .withFailureHandler(function(error) {
+        button.disabled = false;
+        button.textContent = "Submit New Remark";
+
+        alert(error.message || "Unable to save remark.");
+      })
+
+      .addSalesRemark(
+        salesSessionToken,
+        recordId,
+        remark
+      );
+  }
+
+
+  /****************************************************
+   * OPEN REMARK HISTORY
+   ****************************************************/
+
+  function salesOpenHistory(recordId) {
+    const record = salesFindRecord(recordId);
+
+    if (!record) return;
+
+    document.getElementById("salesHistoryInvoice").textContent =
+      "Invoice: " + record.invoiceNumber +
+      " | Customer: " + record.customerName;
+
+    document.getElementById("salesHistoryContent").textContent =
+      "Loading remark history...";
+
+    document.getElementById("salesHistoryModal").style.display =
+      "flex";
+
+    google.script.run
+
+      .withSuccessHandler(function(result) {
+        salesRenderHistory(result.history || []);
+      })
+
+      .withFailureHandler(function(error) {
+        document.getElementById("salesHistoryContent").textContent =
+          error.message || "Unable to load remark history.";
+      })
+
+      .getSalesRemarkHistory(
+        salesSessionToken,
+        recordId
+      );
+  }
+
+
+  /****************************************************
+   * RENDER REMARK HISTORY
+   ****************************************************/
+
+  function salesRenderHistory(history) {
+    const container =
+      document.getElementById("salesHistoryContent");
+
+    container.replaceChildren();
+
+    if (!history.length) {
+      container.textContent = "No remark history found.";
+      return;
+    }
+
+    history.forEach(function(item) {
+      const entry = document.createElement("div");
+      entry.className = "sales-history-item";
+
+      const date = document.createElement("div");
+      date.className = "sales-history-date";
+
+      date.textContent =
+        salesFormatDate(item.timestamp) +
+        " | " + (item.user || "Unknown User");
+
+      const remark = document.createElement("div");
+      remark.className = "sales-history-text";
+      remark.textContent = item.remark || "";
+
+      entry.appendChild(date);
+      entry.appendChild(remark);
+
+      container.appendChild(entry);
+    });
+  }
+
+
+  function salesCloseHistoryModal() {
+    document.getElementById("salesHistoryModal").style.display =
+      "none";
+  }
+
+
+  /****************************************************
+   * DATE FORMATTING
+   ****************************************************/
+
+  function salesFormatDate(value) {
+    if (!value) return "-";
+
+    return String(value).replace("T", " ");
+  }
+
+
+  /****************************************************
+   * LOGOUT
+   ****************************************************/
+
+  function salesSignOut() {
+    const token = salesSessionToken;
+
+    google.script.run
+
+      .withSuccessHandler(function() {
+        salesSessionToken = null;
+        salesCurrentUser = null;
+        salesRecords = [];
+        salesSelectedRecord = null;
+        salesCurrentRole = null;
+
+        document.getElementById("salesDashboardView").style.display =
+          "none";
+
+        document.getElementById("loginView").style.display =
+          "flex";
+
+        document.getElementById("username").value = "";
+        document.getElementById("password").value = "";
+      })
+
+      .withFailureHandler(function(error) {
+        alert(
+          error.message ||
+          "Logout failed. Please reload the page."
+        );
+      })
+
+      .logout(token);
+  }
+</script>
